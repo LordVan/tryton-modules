@@ -8,6 +8,8 @@
 - Offer field/proj calc seperate
 - request/offer commission seperate
 - offer requesting/receiving party seperate
+- no tax on sale line warning on sale module (as early warning in addition to the error on invoice)
+- error when there are no payment terms for reports
 
 # misc:
 

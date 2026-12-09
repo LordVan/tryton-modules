@@ -271,6 +271,8 @@ class SaleReportOffer(metaclass=PoolMeta):
                 errors.append('Angebotsgueltigkeit fehlt bzw leer')
             if not rec.offer_delivery or not rec.offer_delivery.strip():
                 errors.append('Lieferzeit (Angebot) fehlt bzw leer')
+            if not rec.payment_term:
+                raise UserError('Keine Zahlungsbedingungen angegeben!')
             if not rec.quoted_by or not rec.quoted_by.party:
                 errors.append('Absender (Angeboten von) fehlt')
             else:
