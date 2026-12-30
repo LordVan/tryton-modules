@@ -869,112 +869,68 @@ class AmendmentLine(metaclass=PoolMeta):
                                   help = 'this gets set if data is filled in from an actual product')
     folder_no = fields.Integer('Folder number',
                                #required = True,
-                               states = { 'readonly': Eval('folder_skip') & True,
-                                          'invisible': Eval('action') != 'line',
-                               },
+                               states = {'invisible': Eval('action') != 'line'},
                                help = 'Folder number')
     folder_subno = fields.Char('Subfolder',
-                               states = { 'readonly': (Eval('folder_skip') |
-                                                       Eval('real_product')),
-                                          'invisible': Eval('action') != 'line',
-                               },
+                               states = {'invisible': Eval('action') != 'line'},
                                help = 'Subfolder number (letter)')
     folder_submax = fields.Char('Subfolder maximum',
-                                states = { 'readonly': (Eval('folder_skip') |
-                                                        Eval('real_product')),
-                                           'invisible': Eval('action') != 'line',
-                                },
+                                states = {'invisible': Eval('action') != 'line'},
                                 help = 'Subfolder maximum')
     folder_skip = fields.Boolean('Skip this on project sheets',
-                                 states = { 'readonly': Eval('real_product') & True,
-                                            'invisible': Eval('action') != 'line',
-                                 },
+                                 states = {'invisible': Eval('action') != 'line'},
                                  help = 'if selected this sale line will not show on project sheets')
     due_date = fields.Date('Due date',
-                           states = { 'invisible': Eval('action') != 'line',
-                                     },
+                           states = {'invisible': Eval('action') != 'line'},
                            help = 'Due date for this sale line (replaces due date from project sheet)')
 
     due_date_postfix = fields.Char('Due date extra',
                                    states = { 'invisible': Eval('action') != 'line',},
                                    help = 'Extra text for due date for this sale line (replaces due date extra from project sheet ')
     proj_line0 = fields.Char('Project sheet line 0',
-                             states = { 'readonly': Eval('real_product') & True,
-                                        'invisible': Eval('action') != 'line',
-                             },
+                             states = {'invisible': Eval('action') != 'line'},
                              help = 'above first line on the project sheets generated for this sale line')
     proj_line1 = fields.Char('Project sheet line 1',
                              #required = True,
-                             states = { 'readonly': Eval('real_product') & True,
-                                        'invisible': Eval('action') != 'line',
-                             },
+                             states = {'invisible': Eval('action') != 'line'},
                              help = 'second line on the project sheets generated for this sale line')
     proj_line2 = fields.Char('Project sheet line 2',
-                             states = { 'readonly': Eval('real_product') & True,
-                                        'invisible': Eval('action') != 'line',
-                             },
+                             states = {'invisible': Eval('action') != 'line'},
                              help = 'second line on the project sheets generated for this sale line')
     proj_impnote = fields.Char('Project important notes',
-                               states = {'readonly': Eval('real_product') & True,
-                                         'invisible': Eval('action') != 'line',
-                               },
+                               states = {'invisible': Eval('action') != 'line'},
                                help = 'important production notes')
     proj_note_cadnc = fields.Text('Project notes - CAD/NC',
-                               states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                      Eval('real_product')),
-                                         'invisible': Eval('action') != 'line',
-                               },
+                               states = {'invisible': Eval('action') != 'line'},
                                help = 'production notes for CAD/NC')
     proj_note_laser = fields.Text('Project notes - laser cutting',
-                                  states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                         Eval('real_product')),
-                                            'invisible': Eval('action') != 'line',
-                                            },
+                                  states = {'invisible': Eval('action') != 'line'},
                                   help = 'production notes for laser cutting')
     proj_note_bend = fields.Text('Project notes - bending',
-                                 states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                        Eval('real_product')),
-                                           'invisible': Eval('action') != 'line',
-                                           },
+                                 states = {'invisible': Eval('action') != 'line'},
                                  help = 'production notes for bending')
     proj_note_misc = fields.Text('Project notes - Misc (welding, drilling, countersink, thread cutting, ..)',
-                                 states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                        Eval('real_product')),
-                                           'invisible': Eval('action') != 'line',
-                                           },
+                                 states = {'invisible': Eval('action') != 'line'},
                                  help = 'production notes for welding, drilling, countersink, thread cutting, ..')
     proj_note_surface = fields.Text('Project notes - surface treatments',
-                                    states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                           Eval('real_product')),
-                                              'invisible': Eval('action') != 'line',
-                                              },
+                                    states = {'invisible': Eval('action') != 'line'},
                                     help = 'production notes for surface treatments')
     material = fields.Char('Material',
-                           states = {'readonly': (Eval('product') |
-                                                  Eval('real_product')),
-                                     'invisible': Eval('action') != 'line',
-                           },
+                           states = {'invisible': Eval('action') != 'line'},
                            help = 'Material name (auto-filled from product)')
     # those 2 are not usually set on the product (at least not for now so leave them read-write
     # TODO: maybe make them readonly only if values were set from the product
     material_extra = fields.Char('Material extra text',
-                                 states = { 'readonly': Eval('real_product') & True,
-                                            'invisible': Eval('action') != 'line',
-                                 },
+                                 states = {'invisible': Eval('action') != 'line'},
                                  #states = {'readonly': (Eval('sale_state') != 'draft') | Eval('product'), },
                                  help = 'extra text to be appended to material')
     material_surface = fields.Char('Material surface',
-                                   states = { 'readonly': Eval('real_product') & True,
-                                              'invisible': Eval('action') != 'line',
-                                   },
+                                   states = {'invisible': Eval('action') != 'line'},
                                    #states = {'readonly': (Eval('sale_state') != 'draft') | Eval('product'), },
                                    help = 'surface treatment for material (paint,..) ')
     # this is actually also used for non sheet metal thickness, but not going to rename the field, just changing the description
     sheet_thickness = fields.Float('Material thickness',
-                                   states = {'readonly': (Eval('product') |
-                                                          Eval('real_product')),
-                                             'invisible': Eval('action') != 'line',
-                                   },
+                                   states = {'invisible': Eval('action') != 'line'},
                                    digits = (2, 2),
                                    help = 'material thickness')
     
@@ -982,46 +938,23 @@ class AmendmentLine(metaclass=PoolMeta):
     # line(s)
 
     inv_skip = fields.Boolean('Skip this whole sale line for invoice / delivery note',
-                              states = { 'readonly': Eval('real_product') & True,
-                                         'invisible': Eval('action') != 'line',
-                              },
+                              states = {'invisible': Eval('action') != 'line'},
                               help = 'if selected this sale line will not show on invoices or delivery notes')
     
     inv_line0 = fields.Char('Invoice / delivery note line 0',
-                             states = {
-                                 'readonly': (Eval('inv_line0_skip') |
-                                              Eval('inv_skip') |
-                                              Eval('real_product')
-                                 ),
-                                 'invisible': Eval('action') != 'line',
-                             },
+                             states = {'invisible': Eval('action') != 'line'},
                              help = 'above first line on the invoice / delivery note generated for this sale line.')
     inv_line0_skip = fields.Boolean('Skip invoice / delivery note line 0',
-                                    states = {'readonly': (Eval('inv_skip') |
-                                                           Eval('real_product')),
-                                              'invisible': Eval('action') != 'line',
-                                    },
+                                    states = {'invisible': Eval('action') != 'line'},
                                     help = 'if selected invoice line 0 will be ignored')
     inv_line1 = fields.Char('Invoice / delivery note line 1',
-                             states = {
-                                 'readonly': (Eval('inv_skip') |
-                                              Eval('real_product')),
-                                 'invisible': Eval('action') != 'line',
-                             },
+                             states = {'invisible': Eval('action') != 'line'},
                              help = 'first line on the invoice / delivery note generated for this sale line')
     inv_line2 = fields.Char('Invoice / delivery note line 2',
-                             states = {
-                                 'readonly': (Eval('inv_line2_skip') |
-                                              Eval('inv_skip') |
-                                              Eval('real_product')),
-                                 'invisible': Eval('action') != 'line',
-                             },
+                             states = {'invisible': Eval('action') != 'line'},
                              help = 'second line on the invoice / delivery note generated for this sale line')
     inv_line2_skip = fields.Boolean('Skip invoice / delivery note line 2',
-                                    states = {'readonly': (Eval('inv_skip') |
-                                                           Eval('real_product')),
-                                              'invisible': Eval('action') != 'line',
-                                    },
+                                    states = {'invisible': Eval('action') != 'line'},
                                     help = 'if selected invoice line 2 will be ignored')
 
     @classmethod
