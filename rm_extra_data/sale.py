@@ -206,7 +206,7 @@ class Sale(metaclass=PoolMeta):
         for sale in sales:
             if sale.shipment_method != 'order':
                 raise UserError('Liefermethode ungültig')
-            if sale.invoice_method != 'shipment':
+            if sale.invoice_method != 'fulfillment': # used to be shipment in 6.8
                 raise UserError('Rechnungmethode ungültig')
             if not sale.payment_term:
                 raise UserError('Keine Zahlungsbedingungen angegeben!')
@@ -617,16 +617,10 @@ class SaleLine(metaclass=PoolMeta):
                                },
                                help = 'Folder number')
     folder_subno = fields.Char('Subfolder',
-                               states = { 'readonly': ((~Eval('sale_state').in_(['draft', 'quotation'])) |
-                                                       Eval('folder_skip') |
-                                                       Eval('real_product')),
-                               },
+                               states = { 'readonly': (~Eval('sale_state').in_(['draft', 'quotation']))},
                                help = 'Subfolder number (letter)')
     folder_submax = fields.Char('Subfolder maximum',
-                                states = { 'readonly': ((~Eval('sale_state').in_(['draft', 'quotation'])) |
-                                                        Eval('folder_skip') |
-                                                        Eval('real_product')),
-                                },
+                                states = { 'readonly': (~Eval('sale_state').in_(['draft', 'quotation']))},
                                 help = 'Subfolder maximum')
     folder_skip = fields.Boolean('Skip this on project sheets',
                                  states = { 'readonly': (~Eval('sale_state').in_(['draft', 'quotation'])),
@@ -635,131 +629,149 @@ class SaleLine(metaclass=PoolMeta):
     hide_unit_price = fields.Boolean('Hide unit price on order confirmation and invoice')
     hide_quantity = fields.Boolean('Hide quantity on order confirmation, delivery note and invoice')
     due_date = fields.Date('Due date',
-                           states = { 'readonly': ~Eval('sale_state').in_(['draft', 'quotation']), },
+                           states = { 'readonly': ~Eval('sale_state').in_(['draft', 'quotation'])},
                            help = 'Due date for this sale line (replaces due date from project sheet)')
 
     due_date_postfix = fields.Char('Due date extra',
-                                   states = { 'readonly': Eval('sale_state') != 'draft', },
+                                   states = { 'readonly': Eval('sale_state') != 'draft'},
                                    help = 'Extra text for due date for this sale line (replaces due date extra from project sheet ')
     proj_line0 = fields.Char('Project sheet line 0',
-                             states = { 'readonly': ((Eval('sale_state') != 'draft') |
-                                                     Eval('real_product')),
-                             },
+                             states = { 'readonly': Eval('sale_state') != 'draft'},
                              help = 'above first line on the project sheets generated for this sale line')
     proj_line1 = fields.Char('Project sheet line 1',
                              required = True,
-                             states = { 'readonly': ((Eval('sale_state') != 'draft') |
-                                                     Eval('real_product')),
-                             },
+                             states = { 'readonly': Eval('sale_state') != 'draft'},
                              help = 'first line on the project sheets generated for this sale line')
     proj_line2 = fields.Char('Project sheet line 2',
-                             states = { 'readonly': ((Eval('sale_state') != 'draft') |
-                                                     Eval('real_product')),
-                             },
+                             states = { 'readonly': Eval('sale_state') != 'draft'},
                              help = 'second line on the project sheets generated for this sale line')
     proj_impnote = fields.Char('Project important notes',
-                               states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                      Eval('real_product')),
-                               },
+                               states = {'readonly': Eval('sale_state') != 'draft'},
                                help = 'important production notes')
     proj_note_cadnc = fields.Text('Project notes - CAD/NC',
-                               states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                      Eval('real_product')),
-                               },
+                               states = {'readonly': Eval('sale_state') != 'draft'},
                                help = 'production notes for CAD/NC')
     proj_note_laser = fields.Text('Project notes - laser cutting',
-                                  states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                         Eval('real_product')),
-                                            },
+                                  states = {'readonly': Eval('sale_state') != 'draft'},
                                   help = 'production notes for laser cutting')
     proj_note_bend = fields.Text('Project notes - bending',
-                                 states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                        Eval('real_product')),
-                                           },
+                                 states = {'readonly': Eval('sale_state') != 'draft'},
                                  help = 'production notes for bending')
     proj_note_misc = fields.Text('Project notes - Misc (welding, drilling, countersink, thread cutting, ..)',
-                                 states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                        Eval('real_product')),
-                                           },
+                                 states = {'readonly': Eval('sale_state') != 'draft'},
                                  help = 'production notes for welding, drilling, countersink, thread cutting, ..')
     proj_note_surface = fields.Text('Project notes - surface treatments',
-                                    states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                           Eval('real_product')),
-                                              },
+                                    states = {'readonly': Eval('sale_state') != 'draft'},
                                     help = 'production notes for surface treatments')
     material = fields.Char('Material',
-                           states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                  Eval('product') |
-                                                  Eval('real_product')),
-                           },
+                           states = {'readonly': Eval('sale_state') != 'draft'},
                            help = 'Material name (auto-filled from product)')
     # those 2 are not usually set on the product (at least not for now so leave them read-write
     # TODO: maybe make them readonly only if values were set from the product
     material_extra = fields.Char('Material extra text',
-                                 states = { 'readonly': ((Eval('sale_state') != 'draft') |
-                                                         Eval('real_product')),
-                                 },
-                                 #states = {'readonly': (Eval('sale_state') != 'draft') | Eval('product'), },
+                                 states = {'readonly': Eval('sale_state') != 'draft'},
                                  help = 'extra text to be appended to material')
     material_surface = fields.Char('Material surface',
-                                   states = { 'readonly': ((Eval('sale_state') != 'draft') |
-                                                           Eval('real_product')),
-                                   },
-                                   #states = {'readonly': (Eval('sale_state') != 'draft') | Eval('product'), },
+                                   states = {'readonly': Eval('sale_state') != 'draft'},
                                    help = 'surface treatment for material (paint,..) ')
     # this is actually also used for non sheet metal thickness, but not going to rename the field, just changing the description
     sheet_thickness = fields.Float('Material thickness',
-                                   states = {'readonly': ((Eval('sale_state') != 'draft') |
-                                                          Eval('product') |
-                                                          Eval('real_product')),
-                                   },
+                                   states = {'readonly': Eval('sale_state') != 'draft'},
                                    digits = (2, 2),
                                    help = 'material thickness')
     
     # extra fields for delivery notes / invoices (where it does not match the normal lines)
     # line(s)
 
-    inv_skip = fields.Boolean('Skip this whole sale line for invoice / delivery note',
-                              states = { 'readonly': (~Eval('sale_state').in_(['draft', 'quotation'])),
+    inv_skip = fields.Boolean('Skip this whole sale line for invoice',
+                              states = { 'readonly': ~Eval('sale_state').in_(['draft', 'quotation']),
                               },
-                              help = 'if selected this sale line will not show on invoices or delivery notes')
-    
+                              help = 'if selected this sale line will not show on invoice reports')
+    # delno_skip = fields.Boolean('Skip this whole sale line on delivery notes',
+    #                             states = { 'readonly': ~Eval('sale_state').in_(['draft', 'quotation']),
+    #                                       },
+    #                             help = 'if selected this sale line will not show on delivery notes')
     inv_line0 = fields.Char('Invoice / delivery note line 0',
-                             states = {
-                                 'readonly': ((~Eval('sale_state').in_(['draft', 'quotation'])) |
-                                              Eval('inv_line0_skip') |
-                                              Eval('inv_skip') |
-                                              Eval('real_product')
-                                 ),
-                             },
+                             states = {'readonly': ~Eval('sale_state').in_(['draft', 'quotation'])},
                              help = 'above first line on the invoice / delivery note generated for this sale line.')
     inv_line0_skip = fields.Boolean('Skip invoice / delivery note line 0',
-                                    states = {'readonly': ((~Eval('sale_state').in_(['draft', 'quotation'])) |
-                                                           Eval('inv_skip') |
-                                                           Eval('real_product')),
-                                    },
+                                    states = {'readonly': ~Eval('sale_state').in_(['draft', 'quotation'])},
                                     help = 'if selected invoice line 0 will be ignored')
     inv_line1 = fields.Char('Invoice / delivery note line 1',
-                             states = {
-                                 'readonly': ((~Eval('sale_state').in_(['draft', 'quotation'])) |
-                                              Eval('inv_skip') |
-                                              Eval('real_product')),
-                             },
+                             states = {'readonly': ~Eval('sale_state').in_(['draft', 'quotation'])},
                              help = 'first line on the invoice / delivery note generated for this sale line')
     inv_line2 = fields.Char('Invoice / delivery note line 2',
-                             states = {
-                                 'readonly': ((~Eval('sale_state').in_(['draft', 'quotation'])) |
-                                              Eval('inv_line2_skip') |
-                                              Eval('inv_skip') |
-                                              Eval('real_product')),
-                             },
+                             states = {'readonly': ~Eval('sale_state').in_(['draft', 'quotation'])},
                              help = 'second line on the invoice / delivery note generated for this sale line')
     inv_line2_skip = fields.Boolean('Skip invoice / delivery note line 2',
-                                    states = {'readonly': ((~Eval('sale_state').in_(['draft', 'quotation'])) |
-                                                           Eval('inv_skip') |
-                                                           Eval('real_product')),
-                                    },
+                                    states = {'readonly': ~Eval('sale_state').in_(['draft', 'quotation'])},
                                     help = 'if selected invoice line 2 will be ignored')
+
+    @classmethod
+    def view_attributes(cls):
+        readonly_draft_p_rp = {
+            'readonly': (
+                (Eval('sale_state') != 'draft') |
+                Bool(Eval('product')) |
+                Bool(Eval('real_product'))),
+        }
+        readonly_draft_rp = {
+            'readonly': (
+                (Eval('sale_state') != 'draft') |
+                Bool(Eval('real_product'))),
+        }
+        readonly_draft_quotation_fs_rp = {
+            'readonly': (
+                (~Eval('sale_state').in_(['draft', 'quotation'])) |
+                Bool(Eval('folder_skip')) |
+                Bool(Eval('real_product'))),
+        }
+        readonly_dq_inv_skip_rp = {
+            'readonly': (
+                (~Eval('sale_state').in_(['draft', 'quotation'])) |
+                Eval('inv_skip') |
+                Bool(Eval('real_product'))),
+        }
+        readonly_dq_inv_line0 = {
+            'readonly': (
+                (~Eval('sale_state').in_(['draft', 'quotation'])) |
+                Eval('inv_line0_skip') |
+                Eval('inv_skip') |
+                Bool(Eval('real_product'))),
+        }
+        readonly_dq_inv_line2 = {
+            'readonly': (
+                (~Eval('sale_state').in_(['draft', 'quotation'])) |
+                Eval('inv_line2_skip') |
+                Eval('inv_skip') |
+                Bool(Eval('real_product'))),
+        }
+        rules = [
+            (['material',
+              'sheet_thickness',
+              'proj_line0',
+              'proj_line1',
+              'proj_line2',
+              'proj_impnote',
+              'proj_note_cadnc',
+              'proj_note_laser',
+              'proj_note_bend',
+              'proj_note_misc',
+              'proj_note_surface',
+              ], readonly_draft_p_rp),
+            (['material_extra', 'material_surface'], readonly_draft_rp),
+            (['folder_subno', 'folder_submax'], readonly_draft_quotation_fs_rp),
+            (['inv_line0_skip', 'inv_line1', 'inv_line2_skip'], readonly_dq_inv_skip_rp),
+            (['inv_line0'], readonly_dq_inv_line0),
+            (['inv_line2'], readonly_dq_inv_line2),
+        ]
+        attrs = super().view_attributes()
+        for fields_list, state in rules:
+            attrs +=[
+                (f'//field[@name="{f}"]', 'states', state)
+                for f in fields_list
+            ]
+        return attrs
 
     @classmethod
     def default_real_product(cls):
